@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sickle Cell Predictor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        .upload-section {
+            margin-bottom: 20px;
+        }
+        input[type="file"] {
+            display: block;
+            margin: 20px auto;
+            padding: 10px;
+            border: 2px dashed #3498db;
+            border-radius: 5px;
+            background: #ecf0f1;
+            cursor: pointer;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+    </style>
+    <script>
+        function clearForm() {
+            document.getElementById('file').value = '';
+            const results = document.querySelectorAll('.result');
+            results.forEach(r => r.style.display = 'none');
+            const img = document.querySelector('img');
+            if (img) img.style.display = 'none';
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Sickle Cell Predictor</h1>
+
+        <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+            <div class="upload-section">
+                <label for="file">Upload image:</label>
+                <input type="file" id="file" name="file" accept="image/*" required>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="submit">Predict</button>
+                <button type="button" onclick="clearForm()">Clear</button>
+            </div>
+        </form>
+
+        {% if error %}
+        <div class="result error">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        {% if img_data %}
+        <div style="margin: 20px 0;">
+            <img src="data:image/jpeg;base64,{{ img_data }}" 
+                 alt="Uploaded Image"
+                 style="max-width: 100%; height: auto; border-radius: 5px;">
+        </div>
+        {% endif %}
+
+        {% if prediction %}
+        <div class="result success">
+            <h3>Prediction: {{ prediction }}</h3>
+            <p>Confidence: {{ confidence }}%</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
